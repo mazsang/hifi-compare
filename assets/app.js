@@ -13,11 +13,12 @@
   ];
 
   const PRESETS = [
-    { label: "입문 갓성비 대결", a: "moondrop-chu", b: "7hz-salnotes-zero" },
+    { label: "입문 갓성비 대결", a: "moondrop-chu-2", b: "7hz-salnotes-zero" },
     { label: "인기 TWS 대결", a: "airpods-pro-2", b: "galaxy-buds2-pro" },
     { label: "하만 타겟 정면승부", a: "truthear-zero-red", b: "truthear-hexa" },
     { label: "소니 vs 애플", a: "wf-1000xm5", b: "airpods-pro-2" },
-    { label: "저음 러버", a: "shure-se215", b: "final-e3000" },
+    { label: "저음 러버 vs 모니터", a: "shure-se215", b: "etymotic-er2xr" },
+    { label: "따뜻함 vs 깔끔함", a: "final-e3000", b: "sennheiser-ie-200" },
     { label: "DUNU vs Moondrop", a: "dunu-kima", b: "moondrop-blessing-3" },
   ];
 
@@ -82,6 +83,7 @@
     return 0;
   }
   function shifted(curve) {
+    if (state.norm === "diff") return curve.map((v, i) => v - TARGET.curve[i]);
     const o = normOffset(curve);
     return curve.map((v) => v - o);
   }
@@ -465,7 +467,7 @@
     ctx.clearRect(0, 0, geo.cssW, geo.cssH);
     drawBandRegions();
     drawGrid();
-    if (state.target) drawTarget();
+    if (state.target && state.norm !== "diff") drawTarget();
     drawCurve(shifted(MODEL_B().curve), cssVar("--b"), false);
     drawCurve(shifted(MODEL_A().curve), cssVar("--a"), true);
     if (state.hover != null) drawHover();
@@ -491,7 +493,7 @@
   }
   canvas.addEventListener("pointermove", onMove);
   canvas.addEventListener("pointerdown", (e) => {
-    canvas.setPointerCapture?.(e.pointerId);
+    if (canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch (_) {} }
     onMove(e);
   });
   canvas.addEventListener("pointerleave", (e) => {
@@ -510,21 +512,19 @@
 
   function sentenceFor(b, d, A, B) {
     const x = Math.abs(d).toFixed(1);
-    const hi = d > 0 ? A : B;
-    const lo = d > 0 ? B : A;
+    const hi = d > 0 ? A : B;   // 더 높은(많은) 쪽
+    const lo = d > 0 ? B : A;   // 더 낮은 쪽
     switch (b.key) {
       case "sub":
-        return `<b>${hi}</b>는 극저음(20~60Hz)이 ${lo}보다 <span class="num">${x}dB</span> 더 두툼해요. 영화 효과음이나 오케스트라 저음에서 바닥이 더 단단하게 느껴집니다.`;
+        return `<b>${hi}</b>는 ${lo}보다 극저음(20~60Hz)이 <span class="num">${x}dB</span> 더 두툼해요. 영화 효과음이나 오케스트라 저음에서 바닥이 더 단단하게 느껴집니다.`;
       case "bass":
-        return `<b>${hi}</b>는 저음(60~250Hz)이 ${lo}보다 <span class="num">${x}dB</span> 더 풍성해요. 베이스 기타와 킥드럼이 앞으로 나오고, 리듬이 묵직하게 들립니다.`;
+        return `<b>${hi}</b>는 ${lo}보다 저음(60~250Hz)이 <span class="num">${x}dB</span> 더 풍성해요. 베이스 기타와 킥드럼이 앞으로 나오고, 리듬이 묵직하게 들립니다.`;
       case "mid":
-        return `<b>${hi}</b>는 중역(250Hz~2kHz)이 <span class="num">${x}dB</span> 더 앞으로 나와요. 보컬과 기타가 가깝게 들리고 목소리가 또렷합니다.`;
+        return `<b>${hi}</b>는 ${lo}보다 중역(250Hz~2kHz)이 <span class="num">${x}dB</span> 더 앞으로 나와요. 보컬과 기타가 가깝게 들리고 목소리가 또렷합니다.`;
       case "presence":
-        return `<b>${hi}</b>는 2~6kHz가 <span class="num">${x}dB</span> 높아요. 'ㅅ·ㅆ' 발음과 심벌이 더 날카롭게 들리고, 녹음이 거친 곡에서는 자극으로 느껴질 수 있습니다.`;
+        return `<b>${hi}</b>는 ${lo}보다 2~6kHz가 <span class="num">${x}dB</span> 높아요. 'ㅅ·ㅆ' 발음과 심벌이 더 날카롭게 들리고, 녹음이 거친 곡에서는 자극으로 느껴질 수 있습니다.`;
       case "air":
-        return d > 0
-          ? `<b>${hi}</b>는 초고역(6~16kHz)이 <span class="num">${x}dB</span> 더 열려 있어요. 무대가 넓고 공기감이 살아납니다.`
-          : `<b>${hi}</b>는 초고역(6~16kHz)이 <span class="num">${x}dB</span> 더 부드러워요. 고음이 거칠지 않아 오래 듣기 편합니다.`;
+        return `<b>${hi}</b>는 ${lo}보다 초고역(6~16kHz)이 <span class="num">${x}dB</span> 더 열려 있어요. 무대가 넓고 공기감이 살아납니다. 반대로 ${lo} 쪽은 고음 끝이 부드럽게 마감돼 장시간 듣기 편합니다.`;
     }
     return "";
   }
@@ -536,17 +536,19 @@
     const trebleD = pres * 0.6 + air * 0.4;
     const parts = [];
 
-    const push = (value, bandLabel, posJoin, posEnd, negJoin, negEnd) => {
+    // value = A - B. 문장의 주어는 항상 "그 성질이 더 강한 쪽".
+    const push = (value, bandLabel, joinerAdj, endAdj) => {
       const w = value > 0 ? A : B, l = value > 0 ? B : A;
       parts.push({
-        joiner: `${w}는 ${l}보다 ${bandLabel}이 ${pct(Math.abs(value))} ${value > 0 ? posJoin : negJoin}`,
-        single: `${w}는 ${l}보다 ${bandLabel}이 ${pct(Math.abs(value))} ${value > 0 ? posEnd : negEnd}`,
+        subject: w,
+        joiner: `${w}는 ${l}보다 ${bandLabel}이 ${pct(Math.abs(value))} 더 ${joinerAdj}`,
+        single: `${w}는 ${l}보다 ${bandLabel}이 ${pct(Math.abs(value))} 더 ${endAdj}`,
       });
     };
 
-    if (Math.abs(bassD) >= 1.2) push(bassD, "저음", "더 묵직하고", "더 묵직해요", "더 가볍고", "더 가벼워요");
-    if (Math.abs(mid) >= 1.2) push(mid, "보컬(중역)", "더 가깝고", "더 가까워요", "더 뒤로 물러나 있고", "더 뒤로 물러나 있어요");
-    if (Math.abs(trebleD) >= 1.2) push(trebleD, "고음", "더 밝고 날카롭고", "더 밝고 날카로워요", "더 부드럽고", "더 부드러워요");
+    if (Math.abs(bassD) >= 1.2) push(bassD, "저음", "묵직하고", "묵직해요");
+    if (Math.abs(mid) >= 1.2) push(mid, "보컬(중역)", "가깝고", "가까워요");
+    if (Math.abs(trebleD) >= 1.2) push(trebleD, "고음", "밝고 날카롭고", "밝고 날카로워요");
     return { parts, bassD, trebleD, mid };
   }
 
@@ -564,7 +566,12 @@
     } else if (parts.length === 1) {
       el.innerHTML = parts[0].single + ". 한두 대역만 다르지만 그 대역이 곡의 인상을 바꿉니다.";
     } else {
-      const head = parts.slice(0, -1).map((p) => p.joiner).join(", ");
+      const head = parts.slice(0, -1).map((p, i) => {
+        if (i === 0) return p.joiner;
+        return p.subject === parts[0].subject
+          ? p.joiner.replace(`${p.subject}는 `, "게다가 ")
+          : p.joiner;
+      }).join(", ");
       el.innerHTML = `${head}, ${parts[parts.length - 1].single}. 그래서 첫인상이 꽤 다르게 느껴집니다.`;
     }
 
@@ -617,9 +624,14 @@
     if (!notes.length) {
       notes.push({ who: "n", html: `다섯 개 대역 모두 차이가 1dB 안쪽이에요. <b>${A}</b>와 <b>${B}</b>는 사실상 같은 계열의 소리입니다.` });
     }
+    const axisNote = state.norm === "diff"
+      ? "지금은 하만 타겟 대비 편차를 보고 있어요(0dB = 타겟에 정확히 일치)."
+      : state.norm === "mid"
+        ? "세로축은 200Hz~2kHz 평균을 0dB로 맞춘 상대 음압이에요."
+        : "세로축은 1kHz를 0dB로 맞춘 상대 음압이에요.";
     notes.push({
       who: "n",
-      html: `그래프의 세로축은 1kHz를 0dB로 맞춘 상대 음압이에요. 같은 711 커플러 측정이지만 측정자·이어팁에 따라 2kHz 이상은 ±2dB 정도 차이가 날 수 있습니다.`,
+      html: `${axisNote} 같은 711 커플러 측정이지만 측정자·이어팁에 따라 2kHz 이상은 ±2dB 정도 차이가 날 수 있습니다.`,
     });
     list.innerHTML = notes.map((n) => `
       <li class="${n.who}">
