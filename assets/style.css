@@ -134,8 +134,9 @@ button { font: inherit; color: inherit; }
   content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 7px;
   background: var(--a-soft); border-radius: 3px; z-index: -1;
 }
+.hero-copy { min-width: 0; }
 .lede { margin-top: 9px; color: var(--text-soft); font-size: 14px; max-width: 620px; line-height: 1.55; }
-.presets-wrap { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; max-width: 470px; }
+.presets-wrap { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; max-width: 470px; min-width: 0; }
 .presets-label { font-size: 10.5px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
 .presets { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
 .preset {
@@ -536,7 +537,7 @@ button { font: inherit; color: inherit; }
   .hero h1 { font-size: 22px; }
   .lede { font-size: 12.5px; margin-top: 7px; line-height: 1.5; }
   .presets-wrap { gap: 6px; }
-  .presets { gap: 6px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; margin-inline: -12px; padding-inline: 12px; scrollbar-width: none; }
+  .presets { gap: 6px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; margin-inline: -12px; padding-inline: 12px; scrollbar-width: none; max-width: calc(100% + 24px); }
   .presets::-webkit-scrollbar { display: none; }
   .preset { font-size: 11.5px; padding: 5px 10px; }
   .compare { margin: 2px 0 12px; gap: 6px; }
