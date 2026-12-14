@@ -535,15 +535,15 @@
     const loJ = josa(lo, "이", "가");
     switch (b.key) {
       case "sub":
-        return `<b>${hi}</b>${hasBatchim(hi) ? "은" : "는"} ${josa(lo, "이", "가")}보다 극저음(20~60Hz)이 <span class="num">${x}dB</span> 더 두툼해요. 영화 효과음이나 오케스트라 저음에서 바닥이 더 단단하게 느껴집니다.`;
+        return `<b>${hi}</b>${hasBatchim(hi) ? "은" : "는"} ${lo}보다 극저음(20~60Hz)이 <span class="num">${x}dB</span> 더 두툼해요. 영화 효과음이나 오케스트라 저음에서 바닥이 더 단단하게 느껴집니다.`;
       case "bass":
-        return `<b>${hi}</b>${hasBatchim(hi) ? "은" : "는"} ${josa(lo, "이", "가")}보다 저음(60~250Hz)이 <span class="num">${x}dB</span> 더 풍성해요. 베이스 기타와 킥드럼이 앞으로 나오고, 리듬이 묵직하게 들립니다.`;
+        return `<b>${hi}</b>${hasBatchim(hi) ? "은" : "는"} ${lo}보다 저음(60~250Hz)이 <span class="num">${x}dB</span> 더 풍성해요. 베이스 기타와 킥드럼이 앞으로 나오고, 리듬이 묵직하게 들립니다.`;
       case "mid":
-        return `<b>${hi}</b>${hasBatchim(hi) ? "은" : "는"} ${josa(lo, "이", "가")}보다 중역(250Hz~2kHz)이 <span class="num">${x}dB</span> 더 앞으로 나와요. 보컬과 기타가 가깝게 들리고 목소리가 또렷합니다.`;
+        return `<b>${hi}</b>${hasBatchim(hi) ? "은" : "는"} ${lo}보다 중역(250Hz~2kHz)이 <span class="num">${x}dB</span> 더 앞으로 나와요. 보컬과 기타가 가깝게 들리고 목소리가 또렷합니다.`;
       case "presence":
-        return `<b>${hi}</b>${hasBatchim(hi) ? "은" : "는"} ${josa(lo, "이", "가")}보다 2~6kHz가 <span class="num">${x}dB</span> 높아요. 'ㅅ·ㅆ' 발음과 심벌이 더 날카롭게 들리고, 녹음이 거친 곡에서는 자극으로 느껴질 수 있습니다.`;
+        return `<b>${hi}</b>${hasBatchim(hi) ? "은" : "는"} ${lo}보다 2~6kHz가 <span class="num">${x}dB</span> 높아요. 'ㅅ·ㅆ' 발음과 심벌이 더 날카롭게 들리고, 녹음이 거친 곡에서는 자극으로 느껴질 수 있습니다.`;
       case "air":
-        return `<b>${hi}</b>${hasBatchim(hi) ? "은" : "는"} ${josa(lo, "이", "가")}보다 초고역(6~16kHz)이 <span class="num">${x}dB</span> 더 열려 있어요. 무대가 넓고 공기감이 살아납니다. 반대로 ${lo} 쪽은 고음 끝이 부드럽게 마감돼 장시간 듣기 편합니다.`;
+        return `<b>${hi}</b>${hasBatchim(hi) ? "은" : "는"} ${lo}보다 초고역(6~16kHz)이 <span class="num">${x}dB</span> 더 열려 있어요. 무대가 넓고 공기감이 살아납니다. 반대로 ${lo} 쪽은 고음 끝이 부드럽게 마감돼 장시간 듣기 편합니다.`;
     }
     return "";
   }
@@ -587,19 +587,28 @@
         ? `두 제품의 전체적인 음색 균형이 <b>아주 비슷해요</b>. 대역별 차이가 1dB 안쪽이라, 소리보다는 착용감·기능·가격으로 고르셔도 후회가 적습니다.`
         : `큰 틀의 음색 균형은 <b>비슷해요</b>. 가장 차이가 나는 곳은 ${biggest.name}(${biggest.lo < 1000 ? biggest.lo : biggest.lo / 1000 + "k"}~${biggest.hi < 1000 ? biggest.hi : biggest.hi / 1000 + "kHz"})로 <b>${md.toFixed(1)}dB</b> 정도예요. 저음·보컬의 인상보다는 고음의 결이 조금 다릅니다.`;
     } else if (parts.length === 1) {
-      el.innerHTML = `${josa(parts[0].subject, "은", "는")} ${josa(parts[0].other, "이", "가")}보다 ${parts[0].restEnd}. 한두 대역만 다르지만 그 대역이 곡의 인상을 바꿉니다.`;
+      el.innerHTML = `${josa(parts[0].subject, "은", "는")} ${parts[0].other}보다 ${parts[0].restEnd}. 한두 대역만 다르지만 그 대역이 곡의 인상을 바꿉니다.`;
     } else {
       const first = parts[0];
       const chunks = parts.map((p, i) => {
         const last = i === parts.length - 1;
         const subj = josa(p.subject, "은", "는");
-        const other = josa(p.other, "이", "가");
+        const other = p.other;
         if (i === 0) return `${subj} ${other}보다 ${last ? p.restEnd : p.restJoin}`;
         if (p.subject === first.subject) return last ? p.restEnd : p.restJoin;
         return `${subj} ${other}보다 ${last ? p.restEnd : p.restJoin}`;
       });
       el.innerHTML = chunks.join(", ") + ". 그래서 첫인상이 꽤 다르게 느껴집니다.";
     }
+
+    const tags = [];
+    if (Math.abs(bassD) >= 1.5) tags.push(`저음 우세 · ${bassD > 0 ? A : B}`);
+    if (Math.abs(trebleD) >= 1.5) tags.push(`고음 밝기 우세 · ${trebleD > 0 ? A : B}`);
+    const maxD = Math.max(...stats.map((s2) => Math.abs(s2.d)));
+    tags.push(maxD >= 4 ? "성향 차이 큼" : maxD >= 2 ? "은은한 차이" : "거의 같은 계열");
+    if (bassD >= 2 && trebleD <= -2) tags.push("묵직 vs 산뜻");
+    if (bassD <= -2 && trebleD >= 2) tags.push("산뜻 vs 묵직");
+    $("#verdictTags").innerHTML = tags.map((t) => `<span class="tag">${t}</span>`).join("");
   }
 
   function renderBands(stats) {
