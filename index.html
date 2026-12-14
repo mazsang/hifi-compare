@@ -8,19 +8,19 @@
 <meta name="theme-color" content="#0b0d10">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b0d10'/><path d='M14 58h10l6-22 8 40 8-50 8 34 8-16h16' fill='none' stroke='%23ffb86b' stroke-width='7' stroke-linejoin='round' stroke-linecap='round'/></svg>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/style.css?v=20261214f">
+<link rel="stylesheet" href="assets/style.css?v=20261215a">
 </head>
 <body>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="./" aria-label="이어폰 랩 홈">
       <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 100 60" width="46" height="28"><path d="M4 38h14l8-26 10 44 9-50 9 34 8-18h34" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 100 60" width="42" height="26"><path d="M4 38h14l8-26 10 44 9-50 9 34 8-18h34" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg>
       </span>
       <span class="brand-text"><strong>이어폰 랩</strong><span>FR 그래프 비교소</span></span>
     </a>
     <div class="header-actions">
-      <span class="data-badge"><i></i>AutoEq 실측 데이터 <b id="modelCount">18</b>종</span>
+      <span class="data-badge"><i></i>AutoEq 실측 <b id="modelCount">18</b>종</span>
       <button class="icon-btn" id="themeToggle" type="button" aria-label="라이트 모드로 전환" aria-pressed="false">
         <svg class="ic-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21 13.2A8.5 8.5 0 1 1 10.8 3a7 7 0 0 0 10.2 10.2z" fill="currentColor"/></svg>
         <svg class="ic-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></g></svg>
@@ -30,35 +30,36 @@
 </header>
 
 <main class="wrap">
+  <!-- 컴팩트 히어로: 두 줄 소개 + 인기 조합 -->
   <section class="hero">
-    <p class="eyebrow">IN-EAR FREQUENCY RESPONSE</p>
-    <h1>귀에 넣기 전에,<br><em>그래프</em>로 먼저 들어보세요.</h1>
-    <p class="lede">리뷰어가 실제로 측정한 주파수 응답을 겹쳐 놓고, 두 이어폰의 음색 차이를 초보자도 이해할 수 있는 말로 바꿔 드립니다.</p>
+    <div class="hero-copy">
+      <p class="eyebrow">IN-EAR FREQUENCY RESPONSE</p>
+      <h1>귀에 넣기 전에, <em>그래프</em>로 먼저 들어보세요</h1>
+      <p class="lede">리뷰어가 실제로 측정한 주파수 응답을 겹쳐 놓고, 두 이어폰의 음색 차이를 초보자도 이해할 수 있는 말로 바꿔 드립니다.</p>
+    </div>
     <div class="presets-wrap">
       <span class="presets-label">인기 비교 조합</span>
       <div class="presets" id="presets" role="group" aria-label="인기 비교 조합"></div>
     </div>
   </section>
 
+  <!-- A/B 제품 카드: 사진 + 핵심 정보만 남긴 컴팩트 카드. 카드를 누르면 선택 시트가 열린다. -->
   <section class="compare" aria-label="비교할 이어폰 선택">
     <div class="pick" data-slot="a">
-      <div class="pick-head"><span class="slot-badge a">A</span><span class="pick-label">첫 번째 이어폰</span></div>
-      <button class="select-trigger" type="button" id="triggerA" aria-haspopup="listbox" aria-expanded="false">
-        <span class="select-value">
+      <button class="pick-card" type="button" id="triggerA" aria-haspopup="dialog" aria-expanded="false">
+        <span class="pick-photo"><img class="pick-img" alt="" width="720" height="540"></span>
+        <span class="pick-body">
+          <span class="pick-top">
+            <span class="slot-badge a">A</span>
+            <span class="pick-label">첫 번째 이어폰</span>
+            <span class="pick-change">변경<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </span>
           <span class="select-brand"></span>
           <span class="select-name"></span>
+          <span class="pick-meta"></span>
+          <span class="pick-tags"></span>
         </span>
-        <svg class="chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <div class="pick-meta"></div>
-      <div class="pick-tags"></div>
-      <div class="select-panel" id="panelA" role="dialog" aria-label="이어폰 A 선택">
-        <div class="select-search">
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input type="search" placeholder="브랜드나 모델명으로 검색" aria-label="이어폰 검색" autocomplete="off" spellcheck="false">
-        </div>
-        <div class="select-list" role="listbox" aria-label="이어폰 목록"></div>
-      </div>
     </div>
 
     <button class="swap" id="swapBtn" type="button" aria-label="A와 B 순서 바꾸기">
@@ -66,23 +67,20 @@
     </button>
 
     <div class="pick" data-slot="b">
-      <div class="pick-head"><span class="slot-badge b">B</span><span class="pick-label">두 번째 이어폰</span></div>
-      <button class="select-trigger" type="button" id="triggerB" aria-haspopup="listbox" aria-expanded="false">
-        <span class="select-value">
+      <button class="pick-card" type="button" id="triggerB" aria-haspopup="dialog" aria-expanded="false">
+        <span class="pick-photo"><img class="pick-img" alt="" width="720" height="540"></span>
+        <span class="pick-body">
+          <span class="pick-top">
+            <span class="slot-badge b">B</span>
+            <span class="pick-label">두 번째 이어폰</span>
+            <span class="pick-change">변경<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </span>
           <span class="select-brand"></span>
           <span class="select-name"></span>
+          <span class="pick-meta"></span>
+          <span class="pick-tags"></span>
         </span>
-        <svg class="chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <div class="pick-meta"></div>
-      <div class="pick-tags"></div>
-      <div class="select-panel" id="panelB" role="dialog" aria-label="이어폰 B 선택">
-        <div class="select-search">
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input type="search" placeholder="브랜드나 모델명으로 검색" aria-label="이어폰 검색" autocomplete="off" spellcheck="false">
-        </div>
-        <div class="select-list" role="listbox" aria-label="이어폰 목록"></div>
-      </div>
     </div>
   </section>
 
@@ -106,6 +104,23 @@
       </div>
     </div>
 
+    <div class="chart-help">
+      <p class="norm-note" id="normNote"></p>
+      <button class="help-btn" id="helpBtn" type="button" aria-expanded="false" aria-controls="helpPop">
+        <span class="help-q" aria-hidden="true">?</span>비교 기준 설명
+      </button>
+    </div>
+
+    <div class="help-pop" id="helpPop" hidden>
+      <dl>
+        <div><dt><b>1kHz 기준</b></dt><dd>1,000Hz(보통 '중간 음량'의 기준점)를 0dB로 맞춥니다. 절대 음량 차이는 지우고 <b>곡선의 모양</b>만 비교할 때 좋아요.</dd></div>
+        <div><dt><b>중역 평균</b></dt><dd>200Hz~2kHz 평균을 0dB로 맞춥니다. 목소리 대역을 기준으로 잡아 <b>저음·고음이 얼마나 더 나오는지</b> 볼 때 편합니다.</dd></div>
+        <div><dt><b>타겟 대비</b></dt><dd>하만 인이어 2019 타겟에서 얼마나 벗어났는지를 그립니다. 0dB 선에 가까울수록 <b>다수가 선호하는 중립적인 소리</b>예요.</dd></div>
+        <div><dt><b>하만 타겟</b> <span class="help-sub">스위치</span></dt><dd>전 세계 청취 실험으로 만든 '대중이 가장 좋아한' 기준선을 점선으로 함께 보여 줍니다. A·B 곡선이 점선에 가까운지 비교해 보세요.</dd></div>
+      </dl>
+      <p class="help-tip">세로축 단위는 dB(데시벨)이고, 3dB 차이는 사람이 확실히 "다르다"고 느끼는 정도예요.</p>
+    </div>
+
     <div class="chart-wrap" id="chartWrap">
       <canvas id="chart" role="img" aria-label="두 이어폰의 주파수 응답 곡선"></canvas>
       <div class="tooltip" id="tooltip" hidden>
@@ -120,6 +135,7 @@
       <span class="legend-item"><i class="dot a"></i><b id="legendA">A</b></span>
       <span class="legend-item"><i class="dot b"></i><b id="legendB">B</b></span>
       <span class="legend-item" id="legendTarget"><i class="dash"></i>하만 인이어 타겟 2019</span>
+      <a class="legend-jump" id="jumpToBuy" href="#buy">가격·구매처 보기 ↓</a>
     </div>
   </section>
 
@@ -144,19 +160,25 @@
 
     <div class="taste-grid">
       <article class="taste-card" id="tasteA">
-        <header><span class="slot-badge a">A</span><h3></h3></header>
+        <header>
+          <span class="taste-photo"><img class="taste-img" alt="" width="720" height="540"></span>
+          <span class="taste-head-text"><span class="slot-badge a">A</span><h3></h3></span>
+        </header>
         <ul class="taste-points"></ul>
         <div class="genre"><span>어울리는 장르</span><div class="chips"></div></div>
       </article>
       <article class="taste-card" id="tasteB">
-        <header><span class="slot-badge b">B</span><h3></h3></header>
+        <header>
+          <span class="taste-photo"><img class="taste-img" alt="" width="720" height="540"></span>
+          <span class="taste-head-text"><span class="slot-badge b">B</span><h3></h3></span>
+        </header>
         <ul class="taste-points"></ul>
         <div class="genre"><span>어울리는 장르</span><div class="chips"></div></div>
       </article>
     </div>
   </section>
 
-  <section class="buy" aria-label="구매 링크">
+  <section class="buy" id="buy" aria-label="구매 링크">
     <div class="section-head">
       <h2>어디서 살까요?</h2>
       <p>가격은 판매처마다 자주 바뀌니, 검색 링크로 최저가를 확인해 보세요.</p>
@@ -185,11 +207,42 @@
     </div>
     <div class="credits">
       <p><b>데이터</b> <a href="https://github.com/jaakkopasanen/AutoEq" target="_blank" rel="noopener noreferrer">AutoEq</a> (Jaakko Pasanen, MIT License) · 측정: crinacle (IEC 60318-4 711 커플러), Super Review (711) · 타겟: Harman in-ear 2019</p>
+      <p><b>제품 사진</b> 각 브랜드 공식 사이트 및 공식 판매처의 제품 이미지 — 브랜드·모델 식별용으로만 사용합니다.</p>
       <p class="disclaimer">측정값은 측정자·이어팁·착용 상태에 따라 달라질 수 있습니다. 그래프와 해설은 선택을 돕기 위한 참고 자료이며 실제 청감과 다를 수 있어요. 이 사이트는 프로토타입입니다.</p>
     </div>
   </div>
 </footer>
 
-<script src="assets/app.js?v=20261214f"></script>
+<!-- 모델 선택 시트 -->
+<div class="sheet" id="pickerSheet" hidden>
+  <div class="sheet-backdrop" data-close="1"></div>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <div class="sheet-title">
+        <span class="slot-badge a" id="sheetBadge">A</span>
+        <h2 id="sheetTitle">이어폰 선택</h2>
+      </div>
+      <button class="icon-btn sheet-close" id="sheetClose" type="button" aria-label="선택 창 닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="sheet-tools">
+      <div class="select-search">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="search" id="modelSearch" placeholder="브랜드나 모델명으로 검색 (예: 트루디어, TWS)" aria-label="이어폰 검색" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="segmented type-filter" id="typeFilter" role="group" aria-label="유형 필터">
+        <button type="button" data-type="all" class="active" aria-pressed="true">전체</button>
+        <button type="button" data-type="유선 IEM" aria-pressed="false">유선 IEM</button>
+        <button type="button" data-type="TWS" aria-pressed="false">TWS</button>
+      </div>
+    </div>
+    <p class="sheet-count" id="sheetCount"></p>
+    <div class="model-grid" id="modelGrid" role="listbox" aria-label="이어폰 목록"></div>
+    <p class="sheet-foot">사진을 누르면 바로 A/B에 적용됩니다 · 사진: 각 브랜드 공식·공식 판매처</p>
+  </div>
+</div>
+
+<script src="assets/app.js?v=20261215a"></script>
 </body>
 </html>

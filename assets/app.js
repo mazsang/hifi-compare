@@ -124,102 +124,167 @@
     return BANDS.map((b) => bandAvg(c, b.lo, b.hi) - bandAvg(TARGET.curve, b.lo, b.hi));
   }
 
-  /* ---------------- selectors ---------------- */
-  function createPicker(slot) {
-    const root = $(`.pick[data-slot="${slot}"]`);
-    const trigger = $(".select-trigger", root);
-    const panel = $(".select-panel", root);
-    const input = $('input[type="search"]', root);
-    const list = $(".select-list", root);
-    let focused = -1;
+  /* ---------------- product photos ---------------- */
+  const photoSrc = (m) => `assets/products/${m.id}.webp`;
+  const PLACEHOLDER =
+    "data:image/svg+xml," + encodeURIComponent(
+      `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 180'><rect width='240' height='180' fill='#f7f8fa'/><path d='M92 118c0 12-8 22-20 22s-20-10-20-22 8-22 20-22 20 10 20 22zm0-38v38' fill='none' stroke='#c9ced6' stroke-width='7' stroke-linecap='round'/><path d='M172 118c0 12-8 22-20 22s-20-10-20-22 8-22 20-22 20 10 20 22zm0-38v38' fill='none' stroke='#c9ced6' stroke-width='7' stroke-linecap='round'/></svg>`
+    );
+  function paintPhoto(img, m) {
+    img.onerror = () => { img.onerror = null; img.src = PLACEHOLDER; };
+    img.src = photoSrc(m);
+    img.alt = `${m.brand} ${m.name} 제품 사진`;
+  }
 
-    function renderList(q = "") {
-      const needle = q.trim().toLowerCase();
-      const items = DATA.models.filter((m) => {
-        if (!needle) return true;
-        return `${m.brand} ${m.name} ${m.group} ${m.autoeqName}`.toLowerCase().includes(needle);
-      });
-      const current = state[slot];
-      list.innerHTML = items.length
-        ? items.map((m, i) => `
-          <button class="opt ${m.id === current ? "selected" : ""} ${i === focused ? "focused" : ""}"
-                  type="button" role="option" aria-selected="${m.id === current}" data-id="${m.id}">
-            <span class="opt-main">
-              <span class="opt-name">${m.name}</span>
-              <span class="opt-sub">${m.brand} · ${m.group} · ${m.priceBand}</span>
-            </span>
-            <svg class="opt-check" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>`).join("")
-        : `<div class="empty">검색 결과가 없어요. 브랜드명으로 다시 찾아보세요.</div>`;
-      $$(".opt", list).forEach((el) => el.addEventListener("click", () => {
-        setModel(slot, el.dataset.id);
-        close();
-      }));
-    }
+  /* ---------------- model sheet (A/B 선택) ---------------- */
+  const sheet = $("#pickerSheet");
+  const sheetGrid = $("#modelGrid");
+  const sheetSearch = $("#modelSearch");
+  const sheetCount = $("#sheetCount");
+  const sheetTitle = $("#sheetTitle");
+  const sheetBadge = $("#sheetBadge");
+  let sheetSlot = "a";
+  let sheetType = "all";
+  let sheetFocus = -1;
+  let lastFocus = null;
 
-    function open() {
-      closeAllPanels();
-      panel.classList.add("open");
-      trigger.setAttribute("aria-expanded", "true");
-      focused = -1;
-      input.value = "";
-      renderList("");
-      setTimeout(() => input.focus({ preventScroll: true }), 20);
-    }
-    function close() {
-      panel.classList.remove("open");
-      trigger.setAttribute("aria-expanded", "false");
-    }
-    function isOpen() { return panel.classList.contains("open"); }
-
-    trigger.addEventListener("click", (e) => {
-      e.stopPropagation();
-      isOpen() ? close() : open();
+  function sheetItems() {
+    const q = sheetSearch.value.trim().toLowerCase();
+    return DATA.models.filter((m) => {
+      if (sheetType !== "all" && m.group !== sheetType) return false;
+      if (!q) return true;
+      return `${m.brand} ${m.name} ${m.group} ${m.priceBand} ${m.tags.join(" ")} ${m.autoeqName}`.toLowerCase().includes(q);
     });
-    input.addEventListener("input", () => { focused = -1; renderList(input.value); });
-    input.addEventListener("keydown", (e) => {
-      const opts = $$(".opt", list);
+  }
+
+  function renderSheet() {
+    const items = sheetItems();
+    const current = state[sheetSlot];
+    sheetCount.textContent = items.length === DATA.models.length
+      ? `${items.length}개 모델 · 유형으로 걸러 보세요`
+      : `${items.length}개 모델 찾음`;
+    sheetGrid.innerHTML = items.length
+      ? items.map((m, i) => `
+        <button class="model-opt ${m.id === current ? "selected" : ""} ${i === sheetFocus ? "focused" : ""}"
+                type="button" role="option" aria-selected="${m.id === current}" data-id="${m.id}" data-slot="${sheetSlot}">
+          <span class="model-photo"><img src="${photoSrc(m)}" alt="" loading="lazy" width="720" height="540"></span>
+          <span class="model-main">
+            <span class="model-name">${m.name}</span>
+            <span class="model-sub">${m.brand} · ${m.group} · ${m.priceBand}</span>
+          </span>
+          <svg class="model-check" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>`).join("")
+      : `<div class="sheet-empty">검색 결과가 없어요. 브랜드명(예: 트루디어, 무드롭)이나 유형을 다시 골라 보세요.</div>`;
+    $$(".model-opt", sheetGrid).forEach((el) => {
+      el.querySelector("img").onerror = function () { this.onerror = null; this.src = PLACEHOLDER; };
+      el.addEventListener("click", () => chooseModel(el.dataset.id));
+    });
+  }
+
+  function syncTypeFilter() {
+    $$("#typeFilter button").forEach((b) => {
+      const on = b.dataset.type === sheetType;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+  }
+
+  function openSheet(slot) {
+    sheetSlot = slot;
+    lastFocus = document.activeElement;
+    sheetBadge.className = `slot-badge ${slot}`;
+    sheetBadge.textContent = slot.toUpperCase();
+    sheetTitle.textContent = `이어폰 ${slot.toUpperCase()} 선택`;
+    sheetSearch.value = "";
+    sheetType = "all";
+    sheetFocus = -1;
+    syncTypeFilter();
+    renderSheet();
+    sheet.hidden = false;
+    document.body.style.overflow = "hidden";
+    $(`#trigger${slot.toUpperCase()}`).setAttribute("aria-expanded", "true");
+    setTimeout(() => sheetSearch.focus({ preventScroll: true }), 30);
+  }
+
+  function closeSheet() {
+    sheet.hidden = true;
+    document.body.style.overflow = "";
+    ["#triggerA", "#triggerB"].forEach((s) => $(s).setAttribute("aria-expanded", "false"));
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+
+  function chooseModel(id) {
+    if (!byId.has(id)) return;
+    state[sheetSlot] = id;
+    closeSheet();
+    renderAll();
+    updateHash();
+  }
+
+  function moveSheetFocus(delta) {
+    const opts = $$(".model-opt", sheetGrid);
+    if (!opts.length) return;
+    sheetFocus = clamp(sheetFocus + delta, 0, opts.length - 1);
+    opts.forEach((o, i) => o.classList.toggle("focused", i === sheetFocus));
+    opts[sheetFocus].scrollIntoView({ block: "nearest" });
+  }
+
+  function initSheet() {
+    ["a", "b"].forEach((slot) => {
+      $(`#trigger${slot.toUpperCase()}`).addEventListener("click", () => openSheet(slot));
+    });
+    $("#sheetClose").addEventListener("click", closeSheet);
+    $$("[data-close]", sheet).forEach((el) => el.addEventListener("click", closeSheet));
+    sheetSearch.addEventListener("input", () => { sheetFocus = -1; renderSheet(); });
+    sheetSearch.addEventListener("keydown", (e) => {
+      const opts = $$(".model-opt", sheetGrid);
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
-        if (!opts.length) return;
-        focused = clamp(focused + (e.key === "ArrowDown" ? 1 : -1), 0, opts.length - 1);
-        opts.forEach((o, i) => o.classList.toggle("focused", i === focused));
-        opts[focused].scrollIntoView({ block: "nearest" });
+        moveSheetFocus(e.key === "ArrowDown" ? 1 : -1);
       } else if (e.key === "Enter") {
         e.preventDefault();
-        if (opts[focused]) { setModel(slot, opts[focused].dataset.id); close(); }
-        else if (opts.length === 1) { setModel(slot, opts[0].dataset.id); close(); }
-      } else if (e.key === "Escape") {
-        close(); trigger.focus();
+        if (opts[sheetFocus]) chooseModel(opts[sheetFocus].dataset.id);
+        else if (opts.length === 1) chooseModel(opts[0].dataset.id);
       }
     });
-
-    return { root, trigger, panel, close, open };
+    $$("#typeFilter button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sheetType = btn.dataset.type;
+        sheetFocus = -1;
+        syncTypeFilter();
+        renderSheet();
+        sheetSearch.focus({ preventScroll: true });
+      });
+    });
+    document.addEventListener("keydown", (e) => {
+      if (sheet.hidden) return;
+      if (e.key === "Escape") { closeSheet(); return; }
+      if (e.key === "Tab") {
+        // 포커스를 시트 안에 가둔다
+        const nodes = $$("button, input, [href]", sheet).filter((n) => !n.disabled && n.offsetParent !== null);
+        if (!nodes.length) return;
+        const first = nodes[0], last = nodes[nodes.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
   }
-
-  let pickers = {};
-  function closeAllPanels() {
-    Object.values(pickers).forEach((p) => p.close());
-  }
-  document.addEventListener("click", (e) => {
-    if (!e.target.closest(".pick")) closeAllPanels();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeAllPanels();
-  });
 
   /* ---------------- render: pickers ---------------- */
   function renderPickers() {
     ["a", "b"].forEach((slot) => {
       const root = $(`.pick[data-slot="${slot}"]`);
       const m = slot === "a" ? MODEL_A() : MODEL_B();
+      paintPhoto($(".pick-img", root), m);
       $(".select-brand", root).textContent = m.brand;
       $(".select-name", root).textContent = m.name;
       $(".pick-meta", root).innerHTML =
         `<span>${m.group}</span><span class="sep">|</span>` +
-        `<span>${m.priceBand} <span class="muted">(참고)</span></span><span class="sep">|</span>` +
+        `<span>${m.priceBand} <span class="muted">(참고)</span></span>` +
+        `<span class="sep meta-measure">|</span>` +
         `<span class="meta-measure">측정 ${m.source} · ${m.rig}</span>`;
       $(".pick-tags", root).innerHTML = m.tags.map((t) => `<span class="tag">${t}</span>`).join("");
+      $(".pick-card", root).setAttribute("aria-label", `${slot.toUpperCase()} 이어폰 바꾸기 — 지금은 ${m.brand} ${m.name}`);
     });
     $("#legendA").textContent = MODEL_A().name;
     $("#legendB").textContent = MODEL_B().name;
@@ -724,6 +789,7 @@
       ["#tasteB", MODEL_B()],
     ].forEach(([sel, m]) => {
       const card = $(sel);
+      paintPhoto($(".taste-img", card), m);
       $("h3", card).textContent = m.name;
       $(".taste-points", card).innerHTML = characterBullets(m).map((t) => `<li>${t}</li>`).join("");
       $(".chips", card).innerHTML = genresFor(m).map((g) => `<span class="chip">${g}</span>`).join("");
@@ -736,7 +802,8 @@
       const naver = `https://search.shopping.naver.com/search/all?query=${q}`;
       const coupang = `https://www.coupang.com/np/search?q=${q}`;
       return `
-        <article class="buy-card">
+        <article class="buy-card" data-slot="${i === 0 ? "a" : "b"}">
+          <div class="bc-media"><img src="${photoSrc(m)}" alt="${m.brand} ${m.name} 제품 사진" loading="lazy" width="720" height="540"></div>
           <div class="bc-head">
             <div>
               <h3>${m.name}</h3>
@@ -753,6 +820,9 @@
         </article>`;
     });
     $("#buyGrid").innerHTML = cards.join("");
+    $$("#buyGrid img").forEach((img) => {
+      img.onerror = () => { img.onerror = null; img.src = PLACEHOLDER; };
+    });
   }
 
   function renderSourceTable() {
@@ -811,10 +881,10 @@
   }
 
   function initControls() {
-    $$(".segmented button").forEach((btn) => {
+    $$(".segmented button[data-norm]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.norm = btn.dataset.norm;
-        $$(".segmented button").forEach((b) => {
+        $$(".segmented button[data-norm]").forEach((b) => {
           const on = b === btn;
           b.classList.toggle("active", on);
           b.setAttribute("aria-pressed", String(on));
@@ -832,11 +902,29 @@
       renderAll();
       updateHash();
     });
+    const helpBtn = $("#helpBtn");
+    const helpPop = $("#helpPop");
+    helpBtn.addEventListener("click", () => {
+      const open = helpBtn.getAttribute("aria-expanded") === "true";
+      helpBtn.setAttribute("aria-expanded", String(!open));
+      helpPop.hidden = open;
+    });
+  }
+
+  const NORM_NOTE = {
+    "1k": "<b>1kHz 기준</b> — 1,000Hz를 0dB로 맞춰 두 곡선의 <b>모양</b>만 견줍니다. 이어폰마다 전체 음량이 달라도 공정하게 비교돼요.",
+    mid: "<b>중역 평균</b> — 200Hz~2kHz 평균을 0dB로 맞춥니다. 목소리 대역을 기준으로 <b>저음·고음이 얼마나 더 나오는지</b> 보기 좋아요.",
+    diff: "<b>타겟 대비</b> — 하만 타겟에서 벗어난 양을 그립니다. 0dB 선에 가깝게 붙은 곡선이 <b>대중이 가장 좋아하는 균형</b>에 가깝습니다.",
+  };
+  function renderNormNote() {
+    const el = $("#normNote");
+    if (el) el.innerHTML = NORM_NOTE[state.norm] || "";
   }
 
   /* ---------------- master render ---------------- */
   function renderAll() {
     renderPickers();
+    renderNormNote();
     renderVerdict(bandStats(MODEL_A(), MODEL_B()));
     renderBands(bandStats(MODEL_A(), MODEL_B()));
     renderNotes(bandStats(MODEL_A(), MODEL_B()));
@@ -864,7 +952,7 @@
 
     $("#modelCount").textContent = DATA.models.length;
     readHash();
-    pickers = { a: createPicker("a"), b: createPicker("b") };
+    initSheet();
     renderPresets();
     initControls();
     renderSourceTable();
