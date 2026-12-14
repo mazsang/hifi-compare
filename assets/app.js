@@ -218,7 +218,7 @@
       $(".pick-meta", root).innerHTML =
         `<span>${m.group}</span><span class="sep">|</span>` +
         `<span>${m.priceBand} <span class="muted">(참고)</span></span><span class="sep">|</span>` +
-        `<span>측정 ${m.source} · ${m.rig}</span>`;
+        `<span class="meta-measure">측정 ${m.source} · ${m.rig}</span>`;
       $(".pick-tags", root).innerHTML = m.tags.map((t) => `<span class="tag">${t}</span>`).join("");
     });
     $("#legendA").textContent = MODEL_A().name;
