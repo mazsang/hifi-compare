@@ -458,8 +458,8 @@
 
     // tooltip
     const rows = [];
-    rows.push(`<div class="tt-row"><i class="a"></i><span>A · ${MODEL_A().name}</span><b>${fmtDb(ca[i])}</b></div>`);
-    rows.push(`<div class="tt-row"><i class="b"></i><span>B · ${MODEL_B().name}</span><b>${fmtDb(cb[i])}</b></div>`);
+    rows.push(`<div class="tt-row"><i class="a"></i><span>A · ${MODEL_A().name}</span><b>${fmtDb(ca[i])} dB</b></div>`);
+    rows.push(`<div class="tt-row"><i class="b"></i><span>B · ${MODEL_B().name}</span><b>${fmtDb(cb[i])} dB</b></div>`);
     const d = ca[i] - cb[i];
     const who = Math.abs(d) < 0.6 ? "차이 없음" : d > 0 ? "A가 높음" : "B가 높음";
     $(".tt-freq", tooltip).textContent = fmtFreq(f);
@@ -633,7 +633,7 @@
             <span class="band-vals">A ${fmtDb(s.a)} · B ${fmtDb(s.b)}</span>
           </div>
           <div class="band-meter"><span class="scale">${scale}</span><span class="axis"></span>${bar}</div>
-          <div class="band-delta ${cls}">${flat ? "±0.5" : fmtDb(Math.abs(s.d))}<span class="who">${who}</span></div>
+          <div class="band-delta ${cls}">${flat ? "±0.5" : Math.abs(s.d).toFixed(1) + " dB"}<span class="who">${who}</span></div>
         </div>`;
     }).join("");
   }
@@ -676,6 +676,7 @@
     const trebleRel = r.presence * 0.6 + r.air * 0.4;
     if (bassRel >= 2 && trebleRel <= -1) out.push(`저음은 넉넉하고 고음은 부드러운 <b>따뜻한 성향</b>이에요.`);
     else if (bassRel >= 2 && trebleRel >= 1) out.push(`저음과 고음이 모두 강조된 <b>V자형 성향</b>이에요.`);
+    else if (bassRel <= 1 && r.air >= 1 && r.presence <= 0) out.push(`저음은 절제되고 고음 끝이 열린 <b>깨끗한 성향</b>이에요.`);
     else if (bassRel <= 1 && trebleRel >= 1.5) out.push(`저음은 절제되고 고음이 살아 있는 <b>산뜻한 성향</b>이에요.`);
     else if (bassRel <= 1 && trebleRel <= -1.5) out.push(`저음과 고음 모두 절제된 <b>중립·모니터 성향</b>이에요.`);
     else if (Math.abs(bassRel) < 1.5 && Math.abs(trebleRel) < 1.5) out.push(`전 대역이 고르게 튜닝된 <b>중립형</b>이에요.`);
