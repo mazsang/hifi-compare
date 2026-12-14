@@ -697,6 +697,7 @@
     if (r.air >= 1) out.push(`초고역이 열려 있어 공기감과 무대감이 좋아요.`);
     else if (r.air <= -2) out.push(`고음 끝이 부드럽게 마감돼 장시간 청취에 편합니다.`);
 
+    if (out.length < 3) out.push(`대역별로 크게 튀는 곳이 없어 어떤 장르든 무난하게 소화합니다.`);
     out.push(`측정: ${m.source} · ${m.rig} 커플러`);
     return out;
   }
@@ -712,7 +713,9 @@
     if (r.air >= 0.5) g.push("클래식", "재즈");
     if (r.mid >= 1) g.push("보컬 발라드");
     if (!g.length) g.push("올라운드", "팟캐스트");
-    return [...new Set(g)].slice(0, 4);
+    const uniq = [...new Set(g)].slice(0, 4);
+    if (uniq.length < 2) uniq.push("올라운드");
+    return uniq;
   }
 
   function renderTaste() {
