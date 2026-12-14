@@ -23,7 +23,8 @@
 <script>
   const p = new URLSearchParams(location.search);
   const theme = p.get('t') || 'dark';
-  const y = Number(p.get('y') || 0);
+  const yd = Number(p.get('yd') || 0);
+  const ym = Number(p.get('ym','-1')) === -1 ? yd : Number(p.get('ym'));
   const sheet = p.get('sheet') === '1';
   const d = document.getElementById('d'), m = document.getElementById('m');
   function apply(frame) {
@@ -31,7 +32,8 @@
       const doc = frame.contentDocument;
       if (doc.documentElement.dataset.theme !== theme) doc.getElementById('themeToggle').click();
       if (sheet) doc.getElementById('triggerA').click();
-      if (y) frame.contentWindow.scrollTo(0, y);
+      const yy = frame === d ? yd : ym;
+      if (yy) frame.contentWindow.scrollTo(0, yy);
     } catch (e) {}
   }
   [d, m].forEach((f) => {
