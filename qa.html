@@ -17,8 +17,8 @@
 </head>
 <body>
 <div class="row">
-  <figure class="d"><div class="frame"><iframe id="d" src="index.html"></iframe></div></figure>
-  <figure class="m"><div class="frame"><iframe id="m" src="index.html"></iframe></div></figure>
+  <figure class="d"><div class="frame"><iframe id="d"></iframe></div></figure>
+  <figure class="m"><div class="frame"><iframe id="m"></iframe></div></figure>
 </div>
 <script>
   const p = new URLSearchParams(location.search);
@@ -26,6 +26,9 @@
   const yd = Number(p.get('yd') || 0);
   const ym = Number(p.get('ym', '-1')) === -1 ? yd : Number(p.get('ym'));
   const d = document.getElementById('d'), m = document.getElementById('m');
+  const cb = '?cb=' + Date.now();
+  d.src = 'index.html' + cb;
+  m.src = 'index.html' + cb;
   function apply(frame) {
     try {
       const doc = frame.contentDocument;
