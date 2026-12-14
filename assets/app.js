@@ -576,8 +576,8 @@
     }
 
     const tags = [];
-    if (Math.abs(bassD) >= 1.5) tags.push(`저음은 ${bassD > 0 ? A : B}`);
-    if (Math.abs(trebleD) >= 1.5) tags.push(`고음은 ${trebleD > 0 ? A : B}`);
+    if (Math.abs(bassD) >= 1.5) tags.push(`저음 우세 · ${bassD > 0 ? A : B}`);
+    if (Math.abs(trebleD) >= 1.5) tags.push(`고음 밝기 우세 · ${trebleD > 0 ? A : B}`);
     const maxD = Math.max(...stats.map((s) => Math.abs(s.d)));
     tags.push(maxD >= 4 ? "성향 차이 큼" : maxD >= 2 ? "은은한 차이" : "거의 같은 계열");
     if (bassD >= 2 && trebleD <= -2) tags.push("묵직 vs 산뜻");
@@ -646,6 +646,14 @@
     const bassRel = r.bass * 0.7 + r.sub * 0.3;
     const out = [];
 
+    // 1) 전체 성향 한 줄
+    if (bassRel >= 2 && r.presence <= 1) out.push(`저음에 무게가 실린 <b>따뜻한 성향</b>이에요.`);
+    else if (bassRel <= 0 && r.presence >= 2) out.push(`저음은 절제되고 고음이 살아 있는 <b>산뜻한 성향</b>이에요.`);
+    else if (bassRel >= 2 && r.presence >= 2) out.push(`저음과 고음이 모두 강조된 <b>V자형 성향</b>이에요.`);
+    else if (Math.abs(bassRel) < 1.5 && Math.abs(r.presence) < 1.5) out.push(`전 대역이 고르게 튜닝된 <b>중립형</b>이에요.`);
+    else out.push(`전체적으로 무난한 밸런스의 올라운드 성향이에요.`);
+
+    // 2) 저음량
     if (bassRel >= 5) out.push(`저음이 아주 풍성해요. 하만 타겟보다 <b>${bassRel.toFixed(1)}dB</b> 많아 리듬이 크게 들립니다.`);
     else if (bassRel >= 2) out.push(`저음이 넉넉한 편이에요. 하만 타겟보다 <b>${bassRel.toFixed(1)}dB</b> 많습니다.`);
     else if (bassRel <= -1) out.push(`저음은 절제된 편이에요. 하만 타겟보다 <b>${Math.abs(bassRel).toFixed(1)}dB</b> 적어 깔끔합니다.`);
